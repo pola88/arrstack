@@ -65,7 +65,13 @@ async def update_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     json={"PullImage": True},
                 )
             else:
-                # standalone: primero traer el compose actual, después reenviarlo con pull
+                stack_resp = await client.get(
+                    f"{PORTAINER_URL}/api/stacks/{stack_id}",
+                    headers=headers,
+                )
+                stack_resp.raise_for_status()
+                current_env = stack_resp.json().get("Env") or []
+
                 file_resp = await client.get(
                     f"{PORTAINER_URL}/api/stacks/{stack_id}/file",
                     params={"endpointId": endpoint_id},
@@ -73,14 +79,14 @@ async def update_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 )
                 file_resp.raise_for_status()
                 compose_content = file_resp.json()["StackFileContent"]
- 
+
                 resp = await client.put(
                     f"{PORTAINER_URL}/api/stacks/{stack_id}",
                     params={"endpointId": endpoint_id},
                     headers=headers,
                     json={
                         "StackFileContent": compose_content,
-                        "Env": [],
+                        "Env": current_env,
                         "PullImage": True,
                         "Prune": False,
                     },
