@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     plex_url: str = "http://plex:32400"
     plex_token: str = ""
 
+    # ── Home Assistant (puente: comandos/botones de la alarma) ───────────────
+    ha_webhook_url: str = ""          # http://<ha>:8123/api/webhook/<id>
+    ha_commands: str = "armar,desarmar,estado"
+
     # ── Bot behaviour ─────────────────────────────────────────────────────────
     webhook_host: str = "0.0.0.0"
     webhook_port: int = 8222
@@ -41,6 +45,10 @@ class Settings(BaseSettings):
     disk_warn_threshold_gb: int = 50
     data_path: str = "/data"
     db_path: str = "/app/data/mediabot.db"
+
+    @property
+    def ha_command_list(self) -> list:
+        return [c.strip().lstrip("/") for c in self.ha_commands.split(",") if c.strip()]
 
     @property
     def allowed_user_ids(self) -> Set[int]:

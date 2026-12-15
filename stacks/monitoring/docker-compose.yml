@@ -1,0 +1,58 @@
+# Stack "monitoring" (Portainer, desde git: stacks/monitoring/docker-compose.yml)
+# Variables del stack en Portainer: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+services:
+  glances:
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - GLANCES_OPT=-w -B 0.0.0.0
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /data/docker/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /data:/data:ro
+      - /data/docker/homepage/images:/app/public/images
+    environment:
+      PUID: 1000
+      PGID: 996          # grupo docker del CT 101 (para leer docker.sock)
+      HOMEPAGE_ALLOWED_HOSTS: "*"
+    networks:
+      - homelab
+
+  watchtower:
+    image: ghcr.io/nicholas-fedor/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      # Solo avisa, no toca ningún container (se actualiza con /update en el bot)
+      WATCHTOWER_MONITOR_ONLY: "true"
+      # Chequea los sábados a las 10:00
+      WATCHTOWER_SCHEDULE: "0 0 10 * * 6"
+      WATCHTOWER_NOTIFICATIONS: shoutrrr
+      WATCHTOWER_NOTIFICATION_URL: "telegram://${TELEGRAM_BOT_TOKEN}@telegram?chats=${TELEGRAM_CHAT_ID}"
+      WATCHTOWER_NOTIFICATIONS_HOSTNAME: proxmox
+      # Necesario para que el template reciba el reporte (.Report.Stale, etc.).
+      # En monitor-only, los containers con imagen nueva caen en .Stale.
+      WATCHTOWER_NOTIFICATION_REPORT: "true"
+      WATCHTOWER_NOTIFICATION_TEMPLATE: |
+        {{- with .Report -}}
+          {{- range .Stale}}🔄 *{{.Name}}*: {{.CurrentImageID.ShortID}} → {{.LatestImageID.ShortID}}{{println}}{{- end -}}
+        {{- end -}}
+
+networks:
+  homelab:
+    external: true
