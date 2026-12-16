@@ -38,6 +38,14 @@ HELP_TEXT = """
 *🔤 Subtítulos:*
 /subtitles — Ver subtítulos pendientes en Bazarr
 
+*🔄 Mantenimiento:*
+/update — Actualizar stacks de Portainer (pull + redeploy)
+
+*🏠 Alarma (Home Assistant):*
+/estado — Estado de la alarma
+/armar — Armar
+/desarmar — Desarmar
+
 /help — Este mensaje
 """
 

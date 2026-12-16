@@ -19,6 +19,7 @@ from .handlers.quality import quality_command, quality_callback
 from .handlers.plex import plex_command
 from .handlers.delete import delete_command, delete_callback
 from .handlers.update import update_cmd, update_callback
+from .handlers.ha_bridge import ha_command, ha_callback
 
 from .notifications.dispatcher import NotificationDispatcher
 from .notifications.webhook_server import WebhookServer
@@ -64,6 +65,10 @@ async def post_init(application):
         BotCommand("delete",    "Eliminar película o serie"),
         BotCommand("subtitles", "Subtítulos pendientes"),
         BotCommand("plex",      "Buscar en tu biblioteca Plex"),
+        BotCommand("update",    "Actualizar stacks de Portainer"),
+        BotCommand("estado",    "Alarma: estado"),
+        BotCommand("armar",     "Alarma: armar"),
+        BotCommand("desarmar",  "Alarma: desarmar"),
         BotCommand("help",      "Lista de comandos"),
     ])
     logger.info("Bot commands registered")
@@ -92,7 +97,10 @@ def build_app():
     app.add_handler(CommandHandler("delete",    delete_command))
     app.add_handler(CommandHandler("subtitles", subtitles_command))
     app.add_handler(CommandHandler("plex",      plex_command))
-    app.add_handler(CommandHandler("update", update_cmd))
+    app.add_handler(CommandHandler("update",    update_cmd))
+
+    # ── Home Assistant: comandos de la alarma → webhook de HA ────────────────
+    app.add_handler(CommandHandler(settings.ha_command_list, ha_command))
 
     # ── Callbacks — patterns cubren todos los prefijos posibles ───────────────
     app.add_handler(CallbackQueryHandler(
@@ -122,6 +130,11 @@ def build_app():
     app.add_handler(CallbackQueryHandler(
         update_callback,
         pattern="^upd_"
+    ))
+    # Botones de HA (alarma): su callback_data empieza con "/"
+    app.add_handler(CallbackQueryHandler(
+        ha_callback,
+        pattern="^/"
     ))
 
     return app

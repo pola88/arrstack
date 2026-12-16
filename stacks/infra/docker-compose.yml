@@ -1,0 +1,55 @@
+# Stack "infra" (Portainer, desde git: stacks/infra/docker-compose.yml)
+# Beszel (hub + agente del CT 101) y NetAlertX. Sin secretos.
+# Los datos quedan en /data/docker/<servicio> (rutas absolutas: Portainer
+# clona el repo en otra carpeta).
+services:
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      APP_URL: https://beszel.phops.dev
+    volumes:
+      - /data/docker/beszel/data:/beszel_data
+    mem_limit: 256m
+
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /data/.beszel:/extra-filesystems/data__Data:ro   # para ver el uso del disco /data
+    environment:
+      LISTEN: 45876
+      # Clave pública del hub (no es secreta)
+      KEY: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICttAsXuQqqoHqxtPb5kQOCoswnsDeOeSi7dcfu2OxCv"
+      NICS: eth0
+    mem_limit: 64m
+
+  # Inventario de la red y avisos de dispositivos nuevos/caídos. Web :20211.
+  netalertx:
+    image: ghcr.io/netalertx/netalertx:latest
+    container_name: netalertx
+    network_mode: host            # necesario para arp-scan (capa 2)
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW, NET_BIND_SERVICE, CHOWN, SETUID, SETGID]
+    volumes:
+      - /data/docker/netalertx/data:/data
+      - /etc/localtime:/etc/localtime:ro
+    tmpfs:
+      - "/tmp:uid=20211,gid=20211,mode=1700,rw,noexec,nosuid,nodev,async,noatime,nodiratime"
+    environment:
+      PORT: 20211
+      GRAPHQL_PORT: 20212
+      APP_CONF_OVERRIDE: '{"SCAN_SUBNETS":"[''192.168.86.0/24 --interface=eth0'']","TIMEZONE":"America/Argentina/Buenos_Aires"}'
+    mem_limit: 768m
+    pids_limit: 512
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
