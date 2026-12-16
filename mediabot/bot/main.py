@@ -29,6 +29,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
 )
+# httpx logs every request URL at INFO, which leaks secrets embedded in URLs
+# (the HA webhook id, the Telegram bot token). Only log its warnings.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
