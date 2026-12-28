@@ -47,7 +47,7 @@ services:
     environment:
       PORT: 20211
       GRAPHQL_PORT: 20212
-      APP_CONF_OVERRIDE: '{"SCAN_SUBNETS":"[''192.168.86.0/24 --interface=eth0'']","TIMEZONE":"America/Argentina/Buenos_Aires"}'
+      APP_CONF_OVERRIDE: '{"SCAN_SUBNETS":"[''192.168.77.0/24 --interface=eth0'']","TIMEZONE":"America/Argentina/Buenos_Aires"}'
     mem_limit: 768m
     pids_limit: 512
     logging:

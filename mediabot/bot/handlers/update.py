@@ -16,7 +16,7 @@ from ..auth import restricted
 
 logger = logging.getLogger(__name__)
 
-PORTAINER_URL = os.environ.get("PORTAINER_URL", "https://192.168.86.45:9443")
+PORTAINER_URL = os.environ.get("PORTAINER_URL", "https://192.168.77.45:9443")
 PORTAINER_API_TOKEN = os.environ.get("PORTAINER_API_TOKEN", "")
 # Stack donde corre este bot: se actualiza último porque al redeployarlo el bot se reinicia.
 SELF_STACK = os.environ.get("SELF_STACK", "arrstack")
