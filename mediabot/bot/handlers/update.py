@@ -16,7 +16,7 @@ from ..auth import restricted
 
 logger = logging.getLogger(__name__)
 
-PORTAINER_URL = os.environ.get("PORTAINER_URL", "https://192.168.77.45:9443")
+PORTAINER_URL = os.environ.get("PORTAINER_URL", "")
 PORTAINER_API_TOKEN = os.environ.get("PORTAINER_API_TOKEN", "")
 # Stack donde corre este bot: se actualiza último porque al redeployarlo el bot se reinicia.
 SELF_STACK = os.environ.get("SELF_STACK", "arrstack")
@@ -71,6 +71,9 @@ async def _redeploy(client: httpx.AsyncClient, stack: dict) -> httpx.Response:
 
 @restricted
 async def update_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not PORTAINER_URL:
+        await update.message.reply_text("❌ PORTAINER_URL no está configurado")
+        return
     try:
         async with httpx.AsyncClient(timeout=20, verify=False) as client:
             stacks = await _list_stacks(client)
